@@ -1,7 +1,14 @@
 """Пример работы: машина заезжает на парковку и сразу выезжает."""
 
-from parking.parking_manager import ParkingManager
+from pathlib import Path
 
-manager = ParkingManager()
-manager.enter("A111AA", "car")
-print("К оплате:", manager.leave("A111AA"))
+from parking.adapters import FileReceiptStorage, SystemClock
+from parking.models import Vehicle
+from parking.service import ParkingService
+from parking.tariff import TariffCalculator
+
+service = ParkingService(
+    TariffCalculator(), SystemClock(), FileReceiptStorage(Path("receipts.txt"))
+)
+service.enter("A111AA", Vehicle.CAR)
+print("К оплате:", service.leave("A111AA").total)
